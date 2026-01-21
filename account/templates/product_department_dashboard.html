@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Department Dashboard</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card {
+            min-width: 220px;
+            text-align: center;
+        }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        .links { text-align: center; margin-top: 24px; }
+        .links a { color: var(--bg-main); background-color: var(--accent); padding: 8px 14px; border-radius: 999px; text-decoration: none; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Product Department</h1>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Total Products</div>
+            <div class="card-value">{{ total_products }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Active Products</div>
+            <div class="card-value">{{ active_products }}</div>
+        </div>
+    </div>
+    <div class="links">
+        <a href="{% url 'product_list' %}">Manage Products</a>
+    </div>
+</div>
+</body>
+</html>

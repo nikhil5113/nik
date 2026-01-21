@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'edit' %}Edit Sale{% else %}Add Sale{% endif %}</title>
+    <style>
+        .card {
+            max-width: 100%;
+            margin: 40px auto;
+            padding: 20px 30px;
+            border-radius: 10px;
+        }
+        h2 { text-align: center; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 13px; }
+        input[type="text"], input[type="number"], input[type="date"], textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 13px;
+        }
+        .actions { text-align: center; margin-top: px; }
+        button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            background-color: var(--accent);
+            color: var(--bg-main);
+            cursor: pointer;
+        }
+        a { color: var(--accent); margin-left: 8px; text-decoration: none; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>{% if mode == 'edit' %}Edit Sale{% else %}Sale Form{% endif %}</h2>
+        <form method="post">
+            {% csrf_token %}
+
+            <label>Salesperson</label>
+            <input type="text" value="{{ salesperson_username }}" readonly>
+
+            <label>Product</label>
+            <select name="product" id="sale_product" {% if mode == 'edit' %}disabled{% endif %} required>
+                <option value="">Select product</option>
+                {% for p in products %}
+                    {% if mode == 'edit' and sale.product.id == p.id %}
+                        <option value="{{ p.id }}" data-serial="{{ p.serial_number|default:'' }}" data-mac="{{ p.mac_address|default:'' }}" selected>{{ p.name }} ({{ p.sku }})</option>
+                    {% else %}
+                        <option value="{{ p.id }}" data-serial="{{ p.serial_number|default:'' }}" data-mac="{{ p.mac_address|default:'' }}">{{ p.name }} ({{ p.sku }})</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+
+            <label>Serial No.</label>
+            <input type="text" id="sale_product_serial" name="product_serial" value="{% if mode == 'edit' %}{{ sale.product.serial_number }}{% endif %}" readonly>
+
+            <label>MAC Address</label>
+            <input type="text" id="sale_product_mac" name="product_mac" value="{% if mode == 'edit' %}{{ sale.product.mac_address }}{% endif %}" readonly>
+            {% if mode == 'edit' %}
+                <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Product and quantity cannot be changed after creation.</p>
+            {% endif %}
+
+            <label>Customer Name (free text)</label>
+            <input type="text" name="customer_name" value="{% if mode == 'edit' %}{{ sale.customer_name }}{% else %}{{ prefill_customer_name }}{% endif %}">
+
+            <label>Quantity</label>
+            <input type="number" name="quantity" {% if mode == 'edit' %}readonly{% endif %} value="{% if mode == 'edit' %}{{ sale.quantity }}{% else %}1{% endif %}" min="1">
+
+            <label>Unit Price</label>
+            <input type="number" step="0.01" name="unit_price" value="{% if mode == 'edit' %}{{ sale.unit_price }}{% endif %}" placeholder="Leave blank to use product price">
+
+            <label>Discount (%)</label>
+            <input type="number" step="0.01" min="0" name="discount_percent" value="{% if mode == 'edit' %}{{ sale.discount_percent }}{% else %}0{% endif %}">
+
+            <label>Tax (%)</label>
+            <input type="number" step="0.01" min="0" name="tax_percent" value="{% if mode == 'edit' %}{{ sale.tax_percent }}{% else %}0{% endif %}">
+
+            <label>Sale Date</label>
+            <input type="date" name="sale_date" value="{% if mode == 'edit' %}{{ sale.sale_date|date:'Y-m-d' }}{% endif %}">
+
+            <label>Status</label>
+            <select name="status">
+                {% for value,label in status_choices %}
+                    {% if mode == 'edit' and sale.status == value %}
+                        <option value="{{ value }}" selected>{{ label }}</option>
+                    {% else %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+
+            <label style="margin-top:8px;">
+                <input type="checkbox" name="is_paid" {% if mode == 'edit' and sale.is_paid %}checked{% endif %}>
+                Mark as paid
+            </label>
+
+            <label>Notes</label>
+            <textarea name="notes" rows="3">{% if mode == 'edit' %}{{ sale.notes }}{% endif %}</textarea>
+
+            <div class="actions">
+                <button type="submit">Save</button>
+                <a href="{% url 'sale_list' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+  const productSelect = document.getElementById('sale_product');
+  const serialInput = document.getElementById('sale_product_serial');
+  const macInput = document.getElementById('sale_product_mac');
+
+  function updateFromSelectedProduct() {
+    if (!productSelect) return;
+    const opt = productSelect.options[productSelect.selectedIndex];
+    if (!opt) return;
+
+    const serial = opt.dataset.serial || '';
+    const mac = opt.dataset.mac || '';
+
+    if (serialInput) serialInput.value = serial;
+    if (macInput) macInput.value = mac;
+  }
+
+  if (productSelect) {
+    productSelect.addEventListener('change', updateFromSelectedProduct);
+    updateFromSelectedProduct();
+  }
+})();
+</script>
+
+</body>
+</html>

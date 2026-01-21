@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer {{ customer.name }}</title>
+    <style>
+        h2 { margin-top: 0; }
+        table { width: 100%; margin-top: 10px; }
+        th, td { padding: 6px 8px; font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Customer: {{ customer.name }}</h2>
+        <p><strong>Email:</strong> {{ customer.email|default:'-' }}</p>
+        <p><strong>Phone:</strong> {{ customer.phone|default:'-' }}</p>
+        <p><strong>Address:</strong> {{ customer.address|default:'-' }}</p>
+        <p><strong>Notes:</strong> {{ customer.notes|default:'-' }}</p>
+
+        <h3>CRM KPIs</h3>
+        <p><strong>Lifetime value:</strong> {{ lifetime_value }}</p>
+        <p><strong>Last order date:</strong> {{ last_order|default:'-' }}</p>
+        <p><strong>Open opportunities:</strong> {{ open_opportunities_count }} (expected value {{ open_opportunities_value|floatformat:2 }})</p>
+        <p><strong>Outstanding balance:</strong> {{ outstanding_balance }}</p>
+        <p><strong>Next activity:</strong>
+            {% if upcoming_activity %}
+                {{ upcoming_activity.due_date|default:'-' }} – {{ upcoming_activity.subject }}
+            {% else %}
+                None scheduled.
+            {% endif %}
+        </p>
+
+        <p>
+            <a href="{% url 'customer_edit' customer.id %}">Edit Customer</a>
+            {% if perms.account.add_activity %}
+                | <a href="{% url 'activity_add' %}?customer={{ customer.id }}">+ Add Activity</a>
+            {% endif %}
+            {% if perms.account.add_opportunity %}
+                | <a href="{% url 'opportunity_add' %}">+ Add Opportunity</a>
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Sales</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for s in sales %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ s.sale_date }}</td>
+                    <td>{{ s.product.name }}</td>
+                    <td>{{ s.quantity }}</td>
+                    <td>{{ s.total_amount }}</td>
+                    <td>{{ s.get_status_display }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No sales for this customer.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Inventory Records (matched by name)</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Device Name</th>
+                <th>IP Address</th>
+                <th>Join Date</th>
+                <th>Exp Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for inv in inventory_records %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ inv.device_name }}</td>
+                    <td>{{ inv.ip_address }}</td>
+                    <td>{{ inv.join_date }}</td>
+                    <td>{{ inv.exp_date }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No inventory records matched for this customer.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

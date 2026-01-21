@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payments</title>
+    <style>
+        h2 { text-align: center; }
+        .filter-bar { margin-bottom: 16px; font-size: 13px; }
+        .filter-bar form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>Payments</h2>
+
+    <div class="card filter-bar">
+        <form method="get">
+            <label>Customer:</label>
+            <select name="customer">
+                <option value="">All</option>
+                {% for c in customers %}
+                    <option value="{{ c.id }}" {% if selected_customer_id|default:'' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Method:</label>
+            <select name="method">
+                <option value="">All</option>
+                {% for value,label in method_choices %}
+                    <option value="{{ value }}" {% if selected_method == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Apply</button>
+            <a href="{% url 'payment_export' %}?customer={{ selected_customer_id }}&method={{ selected_method }}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#27ae60;">Export CSV</a>
+            {% if perms.account.add_payment %}
+                <a href="{% url 'payment_import' %}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#2980b9;">Import CSV</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Sale</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Reference</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for p in payments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ p.payment_date }}</td>
+                    <td>{% if p.customer %}{{ p.customer.name }}{% else %}-{% endif %}</td>
+                    <td><a href="{% url 'sale_invoice' p.sale_id %}">Sale #{{ p.sale_id }}</a></td>
+                    <td>{{ p.amount }}</td>
+                    <td>{{ p.get_method_display }}</td>
+                    <td>{{ p.reference|default:'-' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">No payments found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top:10px; font-size:13px;">Total in view: <strong>{{ total_paid }}</strong></p>
+    </div>
+</div>
+</body>
+</html>

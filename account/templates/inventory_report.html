@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Reports</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card { min-width: 200px; text-align: center; }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        table { width: 100%; margin-top: 16px; }
+        th, td { padding: 6px 8px; font-size: 13px; text-align: left; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Inventory Reports</h1>
+    <div class="card" style="margin-bottom:20px;">
+        <div class="cards">
+            <div class="card">
+                <div class="card-title">Total Records</div>
+                <div class="card-value">{{ total_inventory }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Active</div>
+                <div class="card-value">{{ active_count }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Expiring in 7 Days</div>
+                <div class="card-value">{{ expiring_soon_count }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Expired</div>
+                <div class="card-value">{{ expired_count }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">No Expiry Date</div>
+                <div class="card-value">{{ no_expiry_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">Top Technicians</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Technician</th>
+                <th>Inventory Records</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in top_technicians %}
+                <tr>
+                    <td>{{ row.technician_name }}</td>
+                    <td>{{ row.total }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="2">No technician information recorded.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h2 style="margin-top:0;">Top Customers by Device Count</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Devices</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in top_customers %}
+                <tr>
+                    <td>{{ row.customer_name }}</td>
+                    <td>{{ row.total }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="2">No customer data recorded.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

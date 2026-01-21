@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customizations Dashboard</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card {
+            min-width: 220px;
+            text-align: center;
+        }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        p { text-align: center; margin-top: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Customizations</h1>
+    <p>Overview of how many products and inventory items can be tailored for customers.</p>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Total Products</div>
+            <div class="card-value">{{ total_products }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Total Inventory Records</div>
+            <div class="card-value">{{ total_inventory }}</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

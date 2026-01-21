@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Opportunity</title>
+    <style>
+        h2 { text-align: center; }
+        form { max-width: 600px; margin: 0 auto; }
+        .form-row { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 4px; font-size: 13px; }
+        input, select, textarea { width: 100%; }
+        .actions { margin-top: 16px; text-align: right; }
+        .btn-primary { margin-left: 8px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Opportunity</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <label for="id_name">Name</label>
+                <input type="text" id="id_name" name="name" value="{% if mode == 'edit' %}{{ opportunity.name }}{% endif %}" required>
+            </div>
+
+            <div class="form-row">
+                <label for="id_customer">Customer</label>
+                <select id="id_customer" name="customer" required>
+                    <option value="">Select customer</option>
+                    {% for c in customers %}
+                        <option value="{{ c.id }}" {% if mode == 'edit' and opportunity.customer_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_product">Product (optional)</label>
+                <select id="id_product" name="product">
+                    <option value="">- None -</option>
+                    {% for p in products %}
+                        <option value="{{ p.id }}" {% if mode == 'edit' and opportunity.product_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.sku }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_estimated_amount">Estimated amount</label>
+                <input type="number" step="0.01" id="id_estimated_amount" name="estimated_amount" value="{% if mode == 'edit' %}{{ opportunity.estimated_amount }}{% else %}0{% endif %}">
+            </div>
+
+            <div class="form-row">
+                <label for="id_probability_percent">Probability (%)</label>
+                <input type="number" step="0.01" id="id_probability_percent" name="probability_percent" value="{% if mode == 'edit' %}{{ opportunity.probability_percent }}{% else %}0{% endif %}">
+            </div>
+
+            <div class="form-row">
+                <label for="id_stage">Stage</label>
+                <select id="id_stage" name="stage">
+                    {% for value,label in stage_choices %}
+                        {% if mode == 'edit' %}
+                            <option value="{{ value }}" {% if opportunity.stage == value %}selected{% endif %}>{{ label }}</option>
+                        {% else %}
+                            <option value="{{ value }}" {% if value == 'prospecting' %}selected{% endif %}>{{ label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_expected_close_date">Expected close date</label>
+                <input type="date" id="id_expected_close_date" name="expected_close_date" value="{% if mode == 'edit' and opportunity.expected_close_date %}{{ opportunity.expected_close_date|date:'Y-m-d' }}{% endif %}">
+            </div>
+
+            <div class="form-row">
+                <label for="id_owner">Owner</label>
+                <select id="id_owner" name="owner">
+                    {% for u in owners %}
+                        {% if mode == 'edit' %}
+                            <option value="{{ u.id }}" {% if opportunity.owner_id == u.id %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                        {% else %}
+                            <option value="{{ u.id }}" {% if u.id == request.user.id %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_notes">Notes</label>
+                <textarea id="id_notes" name="notes" rows="4">{% if mode == 'edit' %}{{ opportunity.notes }}{% endif %}</textarea>
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'opportunity_list' %}">Cancel</a>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

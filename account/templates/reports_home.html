@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Reports</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card {
+            min-width: 220px;
+            text-align: center;
+        }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        .links { text-align: center; margin-top: 24px; }
+        .links a { color: var(--bg-main); background-color: var(--accent); padding: 8px 14px; border-radius: 999px; text-decoration: none; margin: 0 4px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>All Reports</h1>
+
+    <h2 style="text-align:center; font-size:16px; margin-top:20px;">Inventory & Distribution</h2>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Inventory Records</div>
+            <div class="card-value">{{ total_inventory }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Active (Not Expired)</div>
+            <div class="card-value">{{ active_inventory }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Expiring in 7 Days</div>
+            <div class="card-value">{{ expiring_soon_inventory }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Expired</div>
+            <div class="card-value">{{ expired_inventory }}</div>
+        </div>
+    </div>
+
+    <h2 style="text-align:center; font-size:16px; margin-top:28px;">Sales & Finance</h2>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Total Sales Amount</div>
+            <div class="card-value">{{ total_sales_amount }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Total Orders</div>
+            <div class="card-value">{{ total_sales_count }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Open Pipeline (Expected)</div>
+            <div class="card-value">{{ pipeline_total|floatformat:2 }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Outstanding AR</div>
+            <div class="card-value">{{ outstanding_balance_total }}</div>
+        </div>
+    </div>
+
+    <h2 style="text-align:center; font-size:16px; margin-top:28px;">Customers & Products</h2>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">CRM Customers</div>
+            <div class="card-value">{{ customer_count }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Customers with Sales</div>
+            <div class="card-value">{{ customers_with_sales }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Products</div>
+            <div class="card-value">{{ total_products }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Products without Supplier</div>
+            <div class="card-value">{{ products_without_supplier }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Low-Stock Products</div>
+            <div class="card-value">{{ low_stock_products }}</div>
+        </div>
+    </div>
+
+    <h2 style="text-align:center; font-size:16px; margin-top:28px;">Suppliers & Salespeople</h2>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Suppliers</div>
+            <div class="card-value">{{ total_suppliers }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Salespeople</div>
+            <div class="card-value">{{ total_vendors }}</div>
+        </div>
+    </div>
+
+    <div class="links">
+        <a href="{% url 'sales_report' %}">Open Sales Report</a>
+        <a href="{% url 'sales_by_product_report' %}">Sales by Product</a>
+        <a href="{% url 'sales_by_customer_report' %}">Sales by Customer</a>
+        <a href="{% url 'ar_aging_report' %}">AR Aging</a>
+        <a href="{% url 'inventory_dashboard' %}">Inventory Dashboard</a>
+    </div>
+</div>
+</body>
+</html>

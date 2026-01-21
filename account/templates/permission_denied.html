@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Access Denied</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+        }
+        .wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: #ffffff;
+            color: #2c195f;
+            max-width: 520px;
+            width: 90%;
+            padding: 28px 32px;
+            border-radius: 16px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+        .code {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #6c6f90;
+            margin-bottom: 18px;
+        }
+        .hint {
+            font-size: 12px;
+            color: #8b8fb0;
+            margin-bottom: 22px;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background-color: #1b64f2;
+            color: #ffffff;
+        }
+        .btn-secondary {
+            background-color: #ecf0ff;
+            color: #2c195f;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="wrapper">
+        <div class="card">
+            <div class="code">403</div>
+            <div class="title">Sorry, you can't access this page</div>
+            <div class="subtitle">It looks like your account doesn't have permission to view this resource.</div>
+            <div class="hint">
+                If you believe this is a mistake, please contact your administrator to request access.
+            </div>
+            <div class="actions">
+                <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+                <a href="{% url 'logout' %}" class="btn btn-secondary">Sign in as another user</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Restock {{ product.name }}</title>
+    <style>
+        .card {
+            max-width: 480px;
+            margin: 40px auto;
+            padding: 22px 26px;
+        }
+        h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+        .field-label {
+            font-weight: bold;
+            font-size: 13px;
+            margin-top: 10px;
+            display: block;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 13px;
+        }
+        .summary-row {
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 18px;
+        }
+        button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            background-color: var(--accent);
+            color: var(--bg-main);
+            cursor: pointer;
+            font-size: 13px;
+        }
+        a {
+            margin-left: 8px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Restock Product</h2>
+        <div class="summary-row"><strong>Name:</strong> {{ product.name }}</div>
+        <div class="summary-row"><strong>SKU:</strong> {{ product.sku }}</div>
+        <div class="summary-row"><strong>Current stock:</strong> {{ product.stock_quantity }}</div>
+
+        <form method="post">
+            {% csrf_token %}
+            <label class="field-label">Add quantity</label>
+            <input type="number" name="add_quantity" min="1" value="1" required>
+
+            <div class="actions">
+                <button type="submit">Apply Restock</button>
+                <a href="{% url 'product_stock' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

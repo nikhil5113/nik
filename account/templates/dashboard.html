@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #dde8ff, #f3f6ff);
+            color: #1f2a44;
+        }
+
+        .dashboard-shell {
+            width: 100%;
+            margin: 0;
+            padding: 16px 20px 24px 20px;
+            box-sizing: border-box;
+        }
+
+        .dashboard-frame {
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(15, 35, 95, 0.18);
+            padding: 32px 36px;      /*--22px 24px 26px 24px*/
+            width: 100%;
+            min-height: calc(100vh - 40px);
+            box-sizing: border-box;
+        }
+
+        .dash-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .dash-header-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .dash-header-subtitle {
+            font-size: 13px;
+            color: #7b88a8;
+            margin-top: 2px;
+        }
+
+        .dash-header-actions button {
+            border-radius: 999px;
+            padding: 7px 14px;
+            border: 1px solid #d0d7f0;
+            font-size: 12px;
+            cursor: pointer;
+            background: #ffffff;
+            color: #1f2a44;
+            margin-left: 6px;
+        }
+
+        .dash-header-actions .primary-btn {
+            background: #1b64f2;
+            color: #ffffff;
+            border-color: #1b64f2;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: #f8faff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            border: 1px solid #e2e7fb;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: #8b95b5;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2a44;
+        }
+
+        .kpi-change {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .kpi-change.positive {
+            background: #e5f7ec;
+            color: #1f9254;
+        }
+
+        .kpi-change.negative {
+            background: #ffe8ea;
+            color: #c0392b;
+        }
+
+        .dash-main {
+            display: grid;
+            grid-template-columns: 2.1fr 1.1fr;
+            gap: 18px;
+        }
+
+        .dash-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e4e8f5;
+            padding:20px 24px;    /* 14px 16px 16px 16px*/
+            min-height: 260px;
+            min-height: 260px;
+
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2a44;
+        }
+
+        .panel-subtitle {
+            font-size: 11px;
+            color: #8b95b5;
+        }
+
+        .panel-body {
+            font-size: 50px;
+        }
+
+        .top-products-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .top-products-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f2fb;
+            font-size: 12px;
+        }
+
+        .top-products-list li:last-child {
+            border-bottom: none;
+        }
+
+        .product-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .product-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #1b64f2;
+        }
+
+        .product-amount {
+            font-weight: 600;
+            color: #1f9254;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 190px;
+        }
+
+        .donut-legend {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11px;
+            color: #4a5575;
+        }
+
+        .donut-legend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .legend-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-color {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        @media (max-width: 960px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .dash-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+
+<div class="main-content">
+  <div class="dashboard-shell">
+    <div class="dashboard-frame">
+      <div class="dash-header">
+        <div>
+          <div class="dash-header-title">Dashboard</div>
+          <div class="dash-header-subtitle">Welcome back, {{ request.user.first_name|default:"User" }}</div>
+        </div>
+        <div class="dash-header-actions">
+          <button type="button">Export</button>
+          <button type="button" class="primary-btn">Create lead</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Net income (last 30 days)</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value">${{ net_income|floatformat:2 }}</div>
+            <span class="kpi-change positive">&nbsp;</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Orders (last 30 days)</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value">{{ orders_count }}</div>
+            <span class="kpi-change positive">&nbsp;</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average contract</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value">${{ avg_contract|floatformat:2 }}</div>
+            <span class="kpi-change positive">&nbsp;</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Growth vs prev. 30 days</div>
+          <div class="kpi-value-row">
+            <div class="kpi-value">
+              {% if growth_rate is not None %}{{ growth_rate|floatformat:1 }}%{% else %}-{% endif %}
+            </div>
+            <span class="kpi-change {% if growth_direction == 'positive' %}positive{% elif growth_direction == 'negative' %}negative{% endif %}">
+              {% if growth_rate is not None %}{% if growth_direction == 'positive' %}+{% endif %}{{ growth_rate|floatformat:1 }}%{% else %}&nbsp;{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-main">
+        <div class="dash-column">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Balance analytics</div>
+                <div class="panel-subtitle">Gross vs net total over time</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrapper">
+                <canvas id="balanceChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Total sales</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrapper">
+                <canvas id="salesBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-column">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Customer distribution</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrapper" style="height: 170px;">
+                <canvas id="donutChart"></canvas>
+              </div>
+              <div class="donut-legend">
+                <div class="donut-legend-row">
+                  <div class="legend-label"><span class="legend-color" style="background:#ff7f50;"></span> US</div>
+                  <div>38.6%</div>
+                </div>
+                <div class="donut-legend-row">
+                  <div class="legend-label"><span class="legend-color" style="background:#4bc0c0;"></span> Canada</div>
+                  <div>22.5%</div>
+                </div>
+                <div class="donut-legend-row">
+                  <div class="legend-label"><span class="legend-color" style="background:#36a2eb;"></span> Mexico</div>
+                  <div>30.8%</div>
+                </div>
+                <div class="donut-legend-row">
+                  <div class="legend-label"><span class="legend-color" style="background:#e0e3ef;"></span> Other</div>
+                  <div>8.1%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Top products</div>
+            </div>
+            <div class="panel-body">
+              <ul class="top-products-list">
+                {% if top_products %}
+                  {% for item in top_products %}
+                  <li>
+                    <span class="product-name">
+                      <span class="product-dot" style="background:{% cycle '#4bc0c0' '#ff7f50' '#36a2eb' '#9966ff' %};"></span>
+                      {{ item.name }}
+                    </span>
+                    <span class="product-amount">${{ item.total|floatformat:2 }}</span>
+                  </li>
+                  {% endfor %}
+                {% else %}
+                  <li>
+                    <span>No sales yet.</span>
+                    <span class="product-amount">$0.00</span>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">My pipeline & tasks</div>
+            </div>
+            <div class="panel-body" style="font-size:12px;">
+              <p>Open pipeline (expected value): <strong>${{ open_pipeline_total|floatformat:2 }}</strong></p>
+              <p>Overdue activities: <strong>{{ my_overdue_activities_count }}</strong></p>
+              {% if my_upcoming_activities %}
+                <ul style="margin:8px 0 0; padding-left:18px;">
+                  {% for a in my_upcoming_activities %}
+                    <li>{{ a.due_date }} – {{ a.subject }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p style="margin-top:6px;">No upcoming activities.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const balanceCtx = document.getElementById('balanceChart');
+  const salesBarCtx = document.getElementById('salesBarChart');
+  const donutCtx = document.getElementById('donutChart');
+
+  const lineLabels = {{ line_labels|safe }};
+  const lineRevenue = {{ line_revenue|safe }};
+  const lineOrders = {{ line_orders|safe }};
+  const barLabels = {{ bar_labels|safe }};
+  const barValues = {{ bar_values|safe }};
+  const statusLabels = {{ status_labels|safe }};
+  const statusValues = {{ status_values|safe }};
+
+  if (balanceCtx && lineLabels.length) {
+    new Chart(balanceCtx, {
+      type: 'line',
+      data: {
+        labels: lineLabels,
+        datasets: [
+          {
+            label: 'Revenue',
+            data: lineRevenue,
+            borderColor: '#36a2eb',
+            backgroundColor: 'rgba(54,162,235,0.15)',
+            tension: 0.35,
+            fill: true,
+          },
+          {
+            label: 'Orders',
+            data: lineOrders,
+            borderColor: '#ff9f40',
+            backgroundColor: 'rgba(255,159,64,0.08)',
+            tension: 0.35,
+            fill: false,
+            yAxisID: 'y1',
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: true } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#edf0fb' }, ticks: { stepSize: 5 } },
+          y1: {
+            position: 'right',
+            grid: { display: false },
+            ticks: { display: true },
+          }
+        }
+      }
+    });
+  }
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#edf0fb' }, ticks: { stepSize: 5 } }
+        }
+      }
+    });
+  }
+
+  if (salesBarCtx && barLabels.length) {
+    new Chart(salesBarCtx, {
+      type: 'bar',
+      data: {
+        labels: barLabels,
+        datasets: [{
+          label: 'Sales',
+          data: barValues,
+          backgroundColor: '#1b64f2',
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#edf0fb' }, ticks: { stepSize: 5 } }
+        }
+      }
+    });
+  }
+
+  if (donutCtx) {
+    new Chart(donutCtx, {
+      type: 'doughnut',
+      data: {
+        labels: statusLabels,
+        datasets: [{
+          data: statusValues,
+          backgroundColor: ['#4bc0c0', '#ff9f40', '#ff6384', '#e0e3ef'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        cutout: '65%',
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

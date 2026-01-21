@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Activities</title>
+    <style>
+        h2 { text-align: center; }
+        .filter-bar { margin-bottom: 16px; font-size: 13px; }
+        .filter-bar form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .actions { text-align: right; margin-top: 12px; }
+        .btn-link {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--accent);
+            color: var(--bg-main);
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>Activities</h2>
+    <div class="card filter-bar">
+        <form method="get">
+            <label><input type="checkbox" name="mine" value="1" {% if my_only %}checked{% endif %}> Only my activities</label>
+            <label>Status:</label>
+            <select name="status">
+                <option value="">All</option>
+                <option value="open" {% if status == 'open' %}selected{% endif %}>Open</option>
+                <option value="completed" {% if status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+            <button type="submit">Apply</button>
+            <a href="{% url 'activity_export' %}?mine={% if my_only %}1{% endif %}&status={{ status }}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#27ae60;">Export CSV</a>
+            {% if perms.account.add_activity %}
+                <a href="{% url 'activity_import' %}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#2980b9;">Import CSV</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Customer</th>
+                <th>Opportunity</th>
+                <th>Due</th>
+                <th>Assigned to</th>
+                <th>Completed?</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for a in activities %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ a.get_activity_type_display }}</td>
+                    <td>{{ a.subject }}</td>
+                    <td>{% if a.customer %}{{ a.customer.name }}{% else %}-{% endif %}</td>
+                    <td>{% if a.opportunity %}{{ a.opportunity.name }}{% else %}-{% endif %}</td>
+                    <td>{{ a.due_date|default:'-' }}</td>
+                    <td>{{ a.assigned_to.get_full_name|default:a.assigned_to.username }}</td>
+                    <td>{% if a.completed %}Yes{% else %}No{% endif %}</td>
+                    <td>
+                        {% if perms.account.change_activity %}<a href="{% url 'activity_edit' a.id %}">Edit</a>{% endif %}
+                        {% if perms.account.delete_activity %} | <a href="{% url 'activity_delete' a.id %}">Delete</a>{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9">No activities found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div class="actions">
+            {% if perms.account.add_activity %}
+                <a class="btn-link" href="{% url 'activity_add' %}">+ Add Activity</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

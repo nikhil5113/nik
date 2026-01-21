@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Supplier</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #3d0a6b, #6f32b8);
+            color: #f7ebff;
+            margin: 0;
+        }
+        .confirm-box {
+            max-width: 400px;
+            margin: 120px auto;
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            color: #2c195f;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 0 6px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+        }
+        .btn-danger { background-color: #e74c3c; }
+        .btn-secondary { background-color: #7f8c8d; text-decoration: none; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="confirm-box">
+        <h2>Delete Supplier</h2>
+        <p>Are you sure you want to delete <strong>{{ supplier.name }}</strong>?</p>
+        <form method="post" style="display:inline-block;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        </form>
+        <a href="{% url 'supplier_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales by Product</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        h1 { text-align: center; }
+        .summary { text-align: center; margin-top: 10px; font-size: 13px; }
+        .kpi-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 14px; }
+        .kpi-card { min-width: 180px; text-align: center; }
+        .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+        .kpi-value { font-size: 18px; font-weight: bold; margin-top: 4px; }
+        .chart-container { max-width: 900px; margin: 20px auto; }
+        table { width: 95%; margin: 10px auto; }
+        th, td { padding: 6px 8px; font-size: 13px; text-align: center; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Sales by Product</h1>
+    <div class="summary">
+        Period: {{ start_date }} to {{ end_date }}
+    </div>
+
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-label">Total amount</div>
+            <div class="kpi-value">{{ grand_total|floatformat:2 }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Total quantity</div>
+            <div class="kpi-value">{{ total_qty }}</div>
+        </div>
+        {% if rows %}
+        <div class="kpi-card">
+            <div class="kpi-label">Top product</div>
+            <div class="kpi-value">{{ rows.0.product__name }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="chart-container">
+        <canvas id="productSalesChart"></canvas>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Total Qty</th>
+            <th>Total Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.product__name }}</td>
+                <td>{{ row.product__sku }}</td>
+                <td>{{ row.total_qty }}</td>
+                <td>{{ row.total_amount }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No sales in this period.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+    const labels = {{ labels|safe }};
+    const data = {{ values|safe }};
+    const ctx = document.getElementById('productSalesChart');
+    if (ctx && labels.length) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Sales amount',
+                    data: data,
+                    backgroundColor: '#06b6ff',
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

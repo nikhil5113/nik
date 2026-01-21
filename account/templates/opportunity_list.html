@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Opportunities</title>
+    <style>
+        h2 { text-align: center; }
+        .filter-bar { margin-bottom: 16px; font-size: 13px; }
+        .filter-bar form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .filter-bar label { margin-right: 4px; }
+        .filter-bar select, .filter-bar input[type="text"] { font-size: 13px; }
+        .actions { margin-top: 16px; text-align: right; }
+        .btn-link {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--accent);
+            color: var(--bg-main);
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>Opportunities</h2>
+
+    <div class="card filter-bar">
+        <form method="get">
+            <label>Stage:</label>
+            <select name="stage">
+                <option value="">All</option>
+                {% for value,label in stage_choices %}
+                    <option value="{{ value }}" {% if selected_stage == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Owner:</label>
+            <select name="owner">
+                <option value="">All</option>
+                {% for u in owners %}
+                    <option value="{{ u.id }}" {% if selected_owner_id|default:'' == u.id|stringformat:'s' %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Customer:</label>
+            <select name="customer">
+                <option value="">All</option>
+                {% for c in customers %}
+                    <option value="{{ c.id }}" {% if selected_customer_id|default:'' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Search:</label>
+            <input type="text" name="q" value="{{ search|default:'' }}" placeholder="Name or customer" />
+
+            <button type="submit">Apply</button>
+            <a href="{% url 'opportunity_export' %}?stage={{ selected_stage }}&owner={{ selected_owner_id }}&customer={{ selected_customer_id }}&q={{ search|default:'' }}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#27ae60;">Export CSV</a>
+            {% if perms.account.add_opportunity %}
+                <a href="{% url 'opportunity_import' %}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#2980b9;">Import CSV</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Stage</th>
+                <th>Est. Amount</th>
+                <th>Probability %</th>
+                <th>Expected Close</th>
+                <th>Owner</th>
+                <th>Expected Value</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for opp in opportunities %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ opp.name }}</td>
+                    <td>{{ opp.customer.name }}</td>
+                    <td>{% if opp.product %}{{ opp.product.name }}{% else %}-{% endif %}</td>
+                    <td>{{ opp.get_stage_display }}</td>
+                    <td>{{ opp.estimated_amount }}</td>
+                    <td>{{ opp.probability_percent }}</td>
+                    <td>{{ opp.expected_close_date|default:'-' }}</td>
+                    <td>{% if opp.owner %}{{ opp.owner.get_full_name|default:opp.owner.username }}{% else %}-{% endif %}</td>
+                    <td>{{ opp.expected_value|floatformat:2 }}</td>
+                    <td><a href="{% url 'opportunity_detail' opp.id %}">View</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="11">No opportunities found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div class="actions">
+            <span>Total pipeline (expected): <strong>${{ pipeline_total|floatformat:2 }}</strong></span>
+            {% if perms.account.add_opportunity %}
+                &nbsp;&nbsp;<a class="btn-link" href="{% url 'opportunity_add' %}">+ Add Opportunity</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

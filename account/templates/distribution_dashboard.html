@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Distribution Dashboard</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card {
+            min-width: 220px;
+            text-align: center;
+        }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        p { text-align: center; margin-top: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Distribution</h1>
+    <p>Live overview of your customer reach based on inventory records.</p>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Unique Customers</div>
+            <div class="card-value">{{ total_customers }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Devices in the field</div>
+            <div class="card-value">{{ total_devices }}</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

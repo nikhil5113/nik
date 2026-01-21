@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Distribution Reports</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card { min-width: 200px; text-align: center; }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        table { width: 100%; margin-top: 16px; }
+        th, td { padding: 6px 8px; font-size: 13px; text-align: left; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Distribution Reports</h1>
+    <div class="card" style="margin-bottom:20px;">
+        <div class="cards">
+            <div class="card">
+                <div class="card-title">Devices in the Field</div>
+                <div class="card-value">{{ total_devices }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Unique Customers</div>
+                <div class="card-value">{{ unique_customers }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">Top Customers by Devices</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Devices</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in top_customers %}
+                <tr>
+                    <td>{{ row.customer_name }}</td>
+                    <td>{{ row.device_count }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="2">No customer/device data recorded.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

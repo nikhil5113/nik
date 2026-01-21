@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Activity</title>
+    <style>
+        h2 { text-align: center; }
+        form { max-width: 600px; margin: 0 auto; }
+        .form-row { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 4px; font-size: 13px; }
+        input, select, textarea { width: 100%; }
+        .actions { margin-top: 16px; text-align: right; }
+        .btn-primary { margin-left: 8px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Activity</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <label for="id_subject">Subject</label>
+                <input type="text" id="id_subject" name="subject" value="{% if mode == 'edit' %}{{ activity.subject }}{% endif %}" required>
+            </div>
+
+            <div class="form-row">
+                <label for="id_customer">Customer (optional)</label>
+                <select id="id_customer" name="customer">
+                    <option value="">- None -</option>
+                    {% for c in customers %}
+                        <option value="{{ c.id }}" {% if mode == 'edit' and activity.customer_id == c.id %}selected{% elif mode != 'edit' and initial_customer_id and initial_customer_id|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>
+                            {{ c.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_opportunity">Opportunity (optional)</label>
+                <select id="id_opportunity" name="opportunity">
+                    <option value="">- None -</option>
+                    {% for o in opportunities %}
+                        <option value="{{ o.id }}" {% if mode == 'edit' and activity.opportunity_id == o.id %}selected{% elif mode != 'edit' and initial_opportunity_id and initial_opportunity_id|stringformat:'s' == o.id|stringformat:'s' %}selected{% endif %}>
+                            {{ o.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_activity_type">Type</label>
+                <select id="id_activity_type" name="activity_type">
+                    {% for value,label in type_choices %}
+                        {% if mode == 'edit' %}
+                            <option value="{{ value }}" {% if activity.activity_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% else %}
+                            <option value="{{ value }}" {% if value == 'task' %}selected{% endif %}>{{ label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_due_date">Due date</label>
+                <input type="date" id="id_due_date" name="due_date" value="{% if mode == 'edit' and activity.due_date %}{{ activity.due_date|date:'Y-m-d' }}{% endif %}">
+            </div>
+
+            <div class="form-row">
+                <label><input type="checkbox" name="completed" value="1" {% if mode == 'edit' and activity.completed %}checked{% endif %}> Completed</label>
+            </div>
+
+            <div class="form-row">
+                <label for="id_notes">Notes</label>
+                <textarea id="id_notes" name="notes" rows="4">{% if mode == 'edit' %}{{ activity.notes }}{% endif %}</textarea>
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'activity_list' %}">Cancel</a>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Department Dashboard</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card { min-width: 220px; text-align: center; }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        .links { text-align: center; margin-top: 24px; }
+        .links a { color: var(--bg-main); background-color: var(--accent); padding: 8px 14px; border-radius: 4px; text-decoration: none; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Sales Department</h1>
+    <div class="cards">
+        <div class="card">
+            <div class="card-title">Sales (Last 30 Days)</div>
+            <div class="card-value">{{ sale_count }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Revenue (Last 30 Days)</div>
+            <div class="card-value">{{ total_sales_amount }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Open Pipeline (Expected)</div>
+            <div class="card-value">{{ pipeline_total|floatformat:2 }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Opportunities Won / Lost (Last 30 Days)</div>
+            <div class="card-value">{{ won_count }} / {{ lost_count }}</div>
+        </div>
+    </div>
+    <div class="links">
+        <a href="{% url 'sales_report' %}">View Sales Report & Graph</a>
+        {% if perms.account.view_opportunity %}
+            &nbsp;<a href="{% url 'opportunity_list' %}">View Opportunities</a>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

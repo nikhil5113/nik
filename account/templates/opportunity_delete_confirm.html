@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Opportunity</title>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Delete Opportunity</h2>
+        <p>Are you sure you want to delete the opportunity <strong>{{ opportunity.name }}</strong> for customer <strong>{{ opportunity.customer.name }}</strong>?</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Yes, delete</button>
+            <a href="{% url 'opportunity_detail' opportunity.id %}">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

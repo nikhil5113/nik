@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Reports</title>
+    <style>
+        h1 { text-align: center; }
+        .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+        .card { min-width: 200px; text-align: center; }
+        .card-title { font-size: 13px; text-transform: uppercase; color: var(--text-muted); }
+        .card-value { font-size: 22px; font-weight: bold; margin-top: 4px; }
+        table { width: 100%; margin-top: 16px; }
+        th, td { padding: 6px 8px; font-size: 13px; text-align: left; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Product Reports</h1>
+    <div class="card" style="margin-bottom:20px;">
+        <div class="cards">
+            <div class="card">
+                <div class="card-title">Total Products</div>
+                <div class="card-value">{{ total_products }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Active</div>
+                <div class="card-value">{{ active_products }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Inactive</div>
+                <div class="card-value">{{ inactive_products }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Low Stock</div>
+                <div class="card-value">{{ low_stock_products }}</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Inventory Value</div>
+                <div class="card-value">{{ total_inventory_value|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">Top Products by Stock Value</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Stock</th>
+                <th>Estimated Value</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in top_by_value %}
+                <tr>
+                    <td>{{ row.product.name }}</td>
+                    <td>{{ row.product.sku }}</td>
+                    <td>{{ row.stock }}</td>
+                    <td>{{ row.value|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">No products with positive stock value.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

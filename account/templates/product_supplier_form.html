@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Link Supplier to Product {{ product.name }}</title>
+    <style>
+        h2 { text-align: center; }
+        form { max-width: 500px; margin: 0 auto; }
+        .form-row { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 4px; font-size: 13px; }
+        input, select { width: 100%; }
+        .actions { margin-top: 16px; text-align: right; }
+        .btn-primary { margin-left: 8px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Link Supplier to Product {{ product.name }}</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <label for="id_supplier">Supplier</label>
+                <select id="id_supplier" name="supplier" required>
+                    <option value="">Select supplier</option>
+                    {% for s in suppliers %}
+                        <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="id_supplier_sku">Supplier SKU</label>
+                <input type="text" id="id_supplier_sku" name="supplier_sku">
+            </div>
+
+            <div class="form-row">
+                <label for="id_cost_price">Cost price</label>
+                <input type="number" step="0.01" id="id_cost_price" name="cost_price">
+            </div>
+
+            <div class="form-row">
+                <label for="id_lead_time_days">Lead time (days)</label>
+                <input type="number" id="id_lead_time_days" name="lead_time_days">
+            </div>
+
+            <div class="form-row">
+                <label><input type="checkbox" name="is_primary" value="1"> Primary supplier for this product</label>
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'product_detail' product.id %}">Cancel</a>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

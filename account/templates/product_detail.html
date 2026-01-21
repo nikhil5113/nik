@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product {{ product.name }}</title>
+    <style>
+        h2 { margin-top: 0; }
+        table { width: 100%; margin-top: 10px; }
+        th, td { padding: 6px 8px; font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Product: {{ product.name }} ({{ product.sku }})</h2>
+        <p><strong>Serial:</strong> {{ product.serial_number|default:'-' }}</p>
+        <p><strong>MAC:</strong> {{ product.mac_address|default:'-' }}</p>
+        <p><strong>Unit price:</strong> {{ product.unit_price }}</p>
+        <p><strong>Current stock:</strong> {{ product.stock_quantity }}</p>
+        <p><strong>Reorder level:</strong> {{ product.reorder_level }}</p>
+        <p><a href="{% url 'product_edit' product.id %}">Edit Product</a> | <a href="{% url 'product_stock' %}">Back to Stock</a></p>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Suppliers</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>Supplier</th>
+                <th>Supplier SKU</th>
+                <th>Cost price</th>
+                <th>Lead time (days)</th>
+                <th>Primary?</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for ps in product_suppliers %}
+                <tr>
+                    <td>{{ ps.supplier.name }}</td>
+                    <td>{{ ps.supplier_sku|default:'-' }}</td>
+                    <td>{{ ps.cost_price|default:'-' }}</td>
+                    <td>{{ ps.lead_time_days|default:'-' }}</td>
+                    <td>{% if ps.is_primary %}Yes{% else %}No{% endif %}</td>
+                    <td>
+                        {% if perms.account.delete_productsupplier %}
+                            <a href="{% url 'product_supplier_delete' ps.id %}">Remove</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No suppliers linked to this product.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if perms.account.add_productsupplier %}
+            <p style="margin-top:10px;"><a href="{% url 'product_supplier_add' product.id %}">+ Link Supplier</a></p>
+        {% endif %}
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Recent Stock Movements</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>Time</th>
+                <th>Action</th>
+                <th>Qty Change</th>
+                <th>Previous</th>
+                <th>New</th>
+                <th>User</th>
+                <th>Notes</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for log in stock_logs %}
+                <tr>
+                    <td>{{ log.timestamp }}</td>
+                    <td>{{ log.get_action_display }}</td>
+                    <td>{{ log.quantity_change }}</td>
+                    <td>{{ log.previous_quantity }}</td>
+                    <td>{{ log.new_quantity }}</td>
+                    <td>{% if log.user %}{{ log.user.username }}{% else %}-{% endif %}</td>
+                    <td>{{ log.notes|default:'-' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">No stock movements yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <h3>Recent Sales</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for s in sales %}
+                <tr>
+                    <td>{{ s.sale_date }}</td>
+                    <td>{{ s.customer_name }}</td>
+                    <td>{{ s.quantity }}</td>
+                    <td>{{ s.unit_price }}</td>
+                    <td>{{ s.total_amount }}</td>
+                    <td>{{ s.get_status_display }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No sales for this product.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

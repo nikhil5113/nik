@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Inventory</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #3d0a6b, #6f32b8);
+            color: #f7ebff;
+            margin: 0;
+        }
+        h2 { text-align: center; }
+        table {
+            width: 90%;
+            margin: auto;
+            border-collapse: collapse;
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            color: #2c195f;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2e9ff;
+            color: #2c195f;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+
+<div class="main-content">
+<h2>Edit Inventory Item</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <table id="inventoryEditTable">
+        <tr>
+            <th>Customer Name</th>
+            <td><input type="text" name="customer_name" value="{{ inventory.customer_name }}" required></td>
+        </tr>
+        <tr>
+            <th>Customer Address</th>
+            <td><textarea name="customer_address" rows="2" required>{{ inventory.customer_address }}</textarea></td>
+        </tr>
+        <tr>
+            <th>Device Name</th>
+            <td><input type="text" name="device_name" value="{{ inventory.device_name }}" required></td>
+        </tr>
+        <tr>
+            <th>Serial No.</th>
+            <td><input type="text" name="serial_number" value="{{ inventory.serial_number }}"></td>
+        </tr>
+        <tr>
+            <th>MAC Address</th>
+            <td><input type="text" name="mac_address" value="{{ inventory.mac_address }}"></td>
+        </tr>
+        <tr>
+            <th>IP Address</th>
+            <td><input type="text" name="ip_address" value="{{ inventory.ip_address }}" required></td>
+        </tr>
+        <tr>
+            <th>Join Date</th>
+            <td><input type="date" name="join_date" value="{{ inventory.join_date|date:'Y-m-d' }}" required></td>
+        </tr>
+        <tr>
+            <th>Exp Date</th>
+            <td><input type="date" name="exp_date" value="{{ inventory.exp_date|date:'Y-m-d' }}" required></td>
+        </tr>
+        <tr>
+            <th>Technician Name</th>
+            <td><input type="text" name="technician_name" value="{{ inventory.technician_name }}" required></td>
+        </tr>
+        <tr>
+            <th colspan="2">Custom Columns</th>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <table id="extraEditTable" style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th>Column Name</th>
+                            <th>Value</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="extraEditBody">
+                        {% if inventory.extra_data %}
+                            {% for k, v in inventory.extra_data.items %}
+                            <tr>
+                                <td><input type="text" name="extra_key[]" value="{{ k }}"></td>
+                                <td><input type="text" name="extra_value[]" value="{{ v }}"></td>
+                                <td><button type="button" class="remove-extra">Delete</button></td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+                <button type="button" id="addExtraEditRow" style="margin-top:8px; padding:4px 10px;">+ Add Column</button>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" style="text-align: center;">
+                <button type="submit">Save Changes</button>
+                <a href="{% url 'inventory_list' %}">Cancel</a>
+            </td>
+        </tr>
+    </table>
+</form>
+
+</div>
+
+<script>
+  (function() {
+    const extraBody = document.getElementById('extraEditBody');
+    const addExtraBtn = document.getElementById('addExtraEditRow');
+    if (!extraBody || !addExtraBtn) return;
+
+    function addRow(name, value) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" name="extra_key[]" value="${name || ''}"></td>
+        <td><input type="text" name="extra_value[]" value="${value || ''}"></td>
+        <td><button type="button" class="remove-extra">Delete</button></td>
+      `;
+      extraBody.appendChild(tr);
+    }
+
+    addExtraBtn.addEventListener('click', function() {
+      addRow('', '');
+    });
+
+    extraBody.addEventListener('click', function(e) {
+      if (e.target.classList.contains('remove-extra')) {
+        const row = e.target.closest('tr');
+        if (row) row.remove();
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

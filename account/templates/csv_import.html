@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title|default:"CSV Import" }}</title>
+    <style>
+        h2 { text-align: center; }
+        .card { max-width: 900px; margin: 20px auto; padding: 16px 18px; }
+        .muted { font-size: 12px; opacity: 0.9; }
+        .actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        input[type="file"] { font-size: 13px; }
+        code { font-size: 12px; }
+        ul { margin: 8px 0 0; }
+        li { font-size: 12px; margin: 4px 0; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>{{ title|default:"CSV Import" }}</h2>
+
+    <div class="card">
+        {% if description %}
+            <p class="muted">{{ description }}</p>
+        {% endif %}
+
+        {% if example_headers %}
+            <p class="muted">
+                Expected columns (header row):
+                <code>{{ example_headers|join:", " }}</code>
+            </p>
+        {% endif %}
+
+        {% if export_url %}
+            <p class="muted">Tip: export a CSV first to get the exact format.</p>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="actions">
+                <input type="file" name="file" accept=".csv" required>
+                <button type="submit">Import CSV</button>
+                {% if back_url %}
+                    <a href="{{ back_url }}">Back</a>
+                {% endif %}
+                {% if export_url %}
+                    <a href="{{ export_url }}" style="margin-left:auto;">Export CSV</a>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if created_count is not None or updated_count is not None %}
+            <p style="margin-top: 12px; font-size: 13px;">
+                Imported. Created: <strong>{{ created_count|default:0 }}</strong>, Updated: <strong>{{ updated_count|default:0 }}</strong>
+            </p>
+        {% endif %}
+
+        {% if errors %}
+            <div style="margin-top: 12px;">
+                <div style="font-weight: 600; font-size: 13px;">Errors (first {{ errors|length }}):</div>
+                <ul>
+                    {% for e in errors %}
+                        <li>{{ e }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

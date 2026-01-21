@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales List</title>
+    <style>
+        h2 { text-align: center; }
+
+        /* Keep the horizontal scroll confined to the table area, not the whole page */
+        .table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            margin: 0 auto;
+        }
+        .main-content .table-wrap table {
+            width: 100%;
+            min-width: 1100px; /* prevents extreme wrapping while keeping scroll inside container */
+            margin: 0;
+        }
+
+        /* Improve filter bar layout on smaller screens */
+        .filter-bar { text-align: center; margin: 10px 0 16px; font-size: 13px; }
+        .filter-bar form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .actions { text-align: center; margin-top: 16px; }
+
+        .btn-link {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #ffffff;
+            color: #2c195f;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .btn-link:hover { background: #f2e9ff; }
+
+        /* Actions: avoid stray "|" and ugly wrapping */
+        .action-links {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+        }
+        .action-links a {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.35);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .summary { text-align: center; margin-top: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>Sales</h2>
+
+    <div class="filter-bar">
+        <form method="get">
+            <label>Product:</label>
+            <select name="product" style="padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc;">
+                <option value="">All Products</option>
+                {% for p in products %}
+                    <option value="{{ p.id }}" {% if selected_product_id|default:'' == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name }} ({{ p.sku }})</option>
+                {% endfor %}
+            </select>
+
+            <label>Customer:</label>
+            <select name="customer" style="padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc;">
+                <option value="">All Customers</option>
+                {% for c in customers %}
+                    <option value="{{ c.id }}" {% if selected_customer_id|default:'' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Status:</label>
+            <select name="status" style="padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc;">
+                <option value="">All</option>
+                {% for value,label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-link">Apply</button>
+            <a href="{% url 'sale_export' %}?product={{ selected_product_id }}&customer={{ selected_customer_id }}&status={{ selected_status }}" class="btn-link" style="margin-left:10px;">Export CSV</a>
+            {% if perms.account.add_sale %}
+                <a href="{% url 'sale_import' %}" class="btn-link" style="margin-left:10px;">Import CSV</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Serial No.</th>
+                <th>MAC Address</th>
+                <th>Customer</th>
+                <th>Address & Notes</th>
+                <th>Status</th>
+                <th>Paid?</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total Amount</th>
+                <th>Balance</th>
+                <th>Salesperson</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for s in sales %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ s.sale_date }}</td>
+                    <td>{{ s.product.name }}</td>
+                    <td>{{ s.product.serial_number }}</td>
+                    <td>{{ s.product.mac_address }}</td>
+                    <td>{{ s.customer_name }}</td>
+                    <td>{{ s.notes }}</td>
+                    <td>{{ s.get_status_display }}</td>
+                    <td>{% if s.is_paid %}Yes{% else %}No{% endif %}</td>
+                    <td>{{ s.quantity }}</td>
+                    <td>{{ s.unit_price }}</td>
+                    <td>{{ s.total_amount }}</td>
+                    <td>{{ s.balance }}</td>
+                    <td>{% if s.created_by %}{{ s.created_by.username }}{% else %}-{% endif %}</td>
+                    <td>
+                        {# OLD (kept for reference): inline links with "|" separators #}
+                        {#
+                        {% if perms.account.change_sale %}<a href="{% url 'sale_edit' s.id %}">Edit</a>{% endif %}
+                        {% if perms.account.delete_sale %} | <a href="{% url 'sale_delete' s.id %}">Delete</a>{% endif %}
+                        | <a href="{% url 'sale_invoice' s.id %}">Invoice</a>
+                        {% if perms.account.add_payment and s.balance > 0 %}
+                            | <a href="{% url 'payment_add' s.id %}">Record Payment</a>
+                        {% endif %}
+                        #}
+
+                        <div class="action-links">
+                            {% if perms.account.change_sale %}
+                                <a href="{% url 'sale_edit' s.id %}">Edit</a>
+                            {% endif %}
+                            {% if perms.account.delete_sale %}
+                                <a href="{% url 'sale_delete' s.id %}">Delete</a>
+                            {% endif %}
+                            <a href="{% url 'sale_invoice' s.id %}">Invoice</a>
+                            {% if perms.account.add_payment and s.balance > 0 %}
+                                <a href="{% url 'payment_add' s.id %}">Record Payment</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="15">No sales found.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary">
+        Total amount in current view: <strong>{{ total_amount }}</strong>
+    </div>
+
+    <div class="actions">
+        {% if perms.account.add_sale %}<a class="btn-link" href="{% url 'sale_add' %}">+ Add Sale</a>{% endif %}
+    </div>
+</div>
+</body>
+</html>

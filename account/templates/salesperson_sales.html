@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales by Salesperson</title>
+    <style>
+        h2 { text-align: center; }
+        .sub { text-align: center; font-size: 13px; margin-top: -6px; opacity: 0.95; }
+        .actions { text-align: center; margin: 14px 0 18px 0; }
+        .actions a { display: inline-block; padding: 8px 14px; background: var(--accent); color: var(--bg-main); border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 600; }
+        table { width: 95%; margin: auto; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; font-size: 13px; }
+        th { background-color: #f2e9ff; }
+        .summary { text-align: center; margin-top: 10px; font-size: 13px; }
+        .warn { max-width: 720px; margin: 12px auto; padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>Sales by Salesperson</h2>
+    <div class="sub">
+        {{ vendor.name }}
+        {% if vendor.user %}
+            (login: {{ vendor.user.username }})
+        {% endif %}
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'vendor_list' %}">← Back to Salespeople</a>
+        &nbsp;
+        <a href="{% url 'sale_list' %}">Open Sales List</a>
+    </div>
+
+    {% if not vendor.user %}
+        <div class="warn">
+            This salesperson does not have a login user linked yet, so we can't match sales to them.
+            Create the salesperson again (or link a user) so their sales can be tracked.
+        </div>
+    {% endif %}
+
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Product</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for s in sales %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ s.sale_date }}</td>
+                <td>{% if s.product %}{{ s.product.name }}{% else %}-{% endif %}</td>
+                <td>{{ s.customer_name }}</td>
+                <td>{{ s.get_status_display }}</td>
+                <td>{{ s.quantity }}</td>
+                <td>{{ s.unit_price }}</td>
+                <td>{{ s.total_amount }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="8">No sales found for this salesperson.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary">
+        Total amount in this view: <strong>{{ total_amount }}</strong>
+    </div>
+</div>
+</body>
+</html>

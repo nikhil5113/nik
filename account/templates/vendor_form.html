@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'edit' %}Edit Salesperson{% else %}Add Salesperson{% endif %}</title>
+    <style>
+        .card {
+            max-width: 520px;
+            margin: 40px auto;
+            padding: 20px 30px;
+            border-radius: 10px;
+        }
+        h2 { text-align: center; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 13px; }
+        input[type="text"], input[type="email"], textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 13px;
+        }
+        .actions { text-align: center; margin-top: 16px; }
+        button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            background-color: var(--accent);
+            color: var(--bg-main);
+            cursor: pointer;
+        }
+        a { color: var(--accent); margin-left: 8px; text-decoration: none; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>{% if mode == 'edit' %}Edit Salesperson{% else %}Add Salesperson{% endif %}</h2>
+        <form method="post">
+            {% csrf_token %}
+            <label>Name</label>
+            <input type="text" name="name" value="{% if vendor %}{{ vendor.name }}{% endif %}" required>
+
+            <label>Contact Name</label>
+            <input type="text" name="contact_name" value="{% if vendor %}{{ vendor.contact_name }}{% endif %}">
+
+            <label>Email</label>
+            <input type="email" name="email" value="{% if vendor %}{{ vendor.email }}{% endif %}">
+
+            <label>Phone</label>
+            <input type="text" name="phone" value="{% if vendor %}{{ vendor.phone }}{% endif %}">
+
+            <label>Address</label>
+            <textarea name="address" rows="3">{% if vendor %}{{ vendor.address }}{% endif %}</textarea>
+
+            <label>Status</label>
+            <select name="status">
+                {% for value,label in status_choices %}
+                    <option value="{{ value }}" {% if vendor and vendor.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Notes</label>
+            <textarea name="notes" rows="3">{% if vendor %}{{ vendor.notes }}{% endif %}</textarea>
+
+            <div class="actions">
+                <button type="submit">Save</button>
+                <a href="{% url 'vendor_list' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

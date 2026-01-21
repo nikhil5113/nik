@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory List</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: auto;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Inventory List</h2>
+
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Item</th>
+        <th>Inventory ID</th>
+        <th>Product ID</th>
+        <th>Unit Price</th>
+        <th>Sell</th>
+    </tr>
+
+    {% for i in data %}
+    <tr>
+        <td>{{ i.name }}</td>
+        <td>{{ i.item }}</td>
+        <td>{{ i.inventory_id }}</td>
+        <td>{{ i.product_id }}</td>
+        <td>{{ i.unit_price }}</td>
+        <td>{{ i.sell }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

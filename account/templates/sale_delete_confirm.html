@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Sale</title>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Delete Sale #{{ sale.id }}</h2>
+        <p>Product: <strong>{{ sale.product.name }}</strong> ({{ sale.product.sku }})</p>
+        <p>Quantity: <strong>{{ sale.quantity }}</strong></p>
+        <p>Total amount: <strong>{{ sale.total_amount }}</strong></p>
+        <p style="font-size: 13px; color: var(--text-muted);">Deleting this sale will restore the sold quantity back into stock (unless the sale is already cancelled).</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Confirm Delete</button>
+            <a href="{% url 'sale_list' %}">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

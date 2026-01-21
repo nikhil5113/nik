@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Customer</title>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Delete Customer</h2>
+        <p>Are you sure you want to delete <strong>{{ customer.name }}</strong>?</p>
+        <p style="font-size: 13px; color: var(--text-muted);">Existing sales and inventory records will remain but will no longer be linked to this CRM customer.</p>
+        <form method="post" style="display:inline-block;">
+            {% csrf_token %}
+            <button type="submit">Yes, Delete</button>
+        </form>
+        <a href="{% url 'customer_list' %}">Cancel</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AR Aging Report</title>
+    <style>
+        h2 { text-align: center; }
+        h3 { margin-top: 0; }
+        table { width: 100%; margin-top: 10px; }
+        th, td { padding: 6px 8px; font-size: 13px; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <h2>Accounts Receivable Aging</h2>
+        <p style="font-size:13px;">As of {{ today }}</p>
+    </div>
+
+    {% for key,b in buckets.items %}
+        <div class="card" style="margin-top:16px;">
+            <h3>{{ b.label }} &mdash; Total: {{ b.total }}</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Sale</th>
+                    <th>Customer</th>
+                    <th>Sale date</th>
+                    <th>Age (days)</th>
+                    <th>Balance</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in b.items %}
+                    <tr>
+                        <td><a href="{% url 'sale_invoice' row.sale.id %}">Sale #{{ row.sale.id }}</a></td>
+                        <td>{% if row.customer %}{{ row.customer.name }}{% else %}-{% endif %}</td>
+                        <td>{{ row.sale.sale_date }}</td>
+                        <td>{{ row.age_days }}</td>
+                        <td>{{ row.balance }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">No invoices in this bucket.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
+</div>
+</body>
+</html>

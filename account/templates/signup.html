@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- video background (same as login) -->
+<video class="bg-video" autoplay muted loop playsinline>
+  <source src="{% static 'video/login-bg.mp4' %}" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+<div class="login-container">
+  <div class="login-logo-box">
+    <img src="{% static 'image/secuedge.png' %}" alt="SecuEdge Logo">
+  </div>
+
+  <div class="login-title">Create your SecuEdge account</div>
+  <div class="login-subtitle">Fill in the details to get started</div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <span class="icon">👤</span>
+      <input type="text" name="name" placeholder="Full Name" required>
+    </div>
+
+    <div class="form-group">
+      <span class="icon">📱</span>
+      <input type="text" name="mobile" placeholder="Mobile Number" required>
+    </div>
+
+    <div class="form-group">
+      <span class="icon">👤</span>
+      <input type="text" name="username" placeholder="Username" required>
+    </div>
+
+    <div class="form-group">
+      <span class="icon">🔒</span>
+      <input type="password" name="password" placeholder="Password" required>
+    </div>
+
+    <button type="submit" class="login-button">SIGN UP</button>
+  </form>
+
+  <p style="color: #ffbaba; font-size: 12px; text-align:center; margin-top: 10px;">{{ msg }}</p>
+
+  <div class="login-footer">
+    Already have an account?
+    <a href="/">Login</a>
+  </div>

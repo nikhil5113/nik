@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory List</title>
+    <style>
+        h2 {
+            text-align: center;
+        }
+        table {
+            width: 90%;
+            margin: auto;
+        }
+        th, td {
+            text-align: center;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .column-controls {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .column-controls button {
+            padding: 4px 8px;
+            margin: 0 4px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            font-size: 12px;
+        }
+        .add-card {
+            display: inline-block;
+            padding: 12px 20px;
+            margin-top: 10px;
+            background: var(--accent);
+            border-radius: 8px;
+            color: var(--bg-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .add-card:hover {
+            background: #31c2ff;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+
+<div class="main-content">
+<h2>Inventory List</h2>
+
+<div style="text-align: center; margin: 20px 0;">
+    <form method="get">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search by name, device, MAC, IP, technician..."
+            value="{{ search_query }}"
+            style="padding: 8px 10px; width: 260px; max-width: 80%; border-radius: 4px; border: 1px solid #ccc;"
+        >
+        {% if status %}
+        <input type="hidden" name="status" value="{{ status }}">
+        {% endif %}
+        <button type="submit" style="padding: 8px 14px; margin-left: 8px; border-radius: 4px; border: none; background-color: var(--accent); color: var(--bg-main); cursor: pointer;">
+            Search
+        </button>
+        {% if search_query %}
+        <a href="{% url 'inventory_list' %}" style="margin-left: 10px; color: #f7ebff; text-decoration: underline;">Clear</a>
+        {% endif %}
+        <a href="{% url 'inventory_export' %}?q={{ search_query }}&status={{ status }}" style="margin-left: 10px; color: #fff; text-decoration: none; padding:6px 12px; border-radius:4px; background:#27ae60;">Export CSV</a>
+        <a href="{% url 'inventory_import' %}" style="margin-left: 10px; color: #fff; text-decoration: none; padding:6px 12px; border-radius:4px; background:#2980b9;">Import CSV</a>
+    </form>
+</div>
+{% if search_query %}
+<p style="text-align: center; font-size: 14px;">Showing results for "{{ search_query }}"</p>
+{% endif %}
+
+<div class="column-controls">
+    <span>Toggle columns:</span>
+    <button type="button" data-col-toggle="customer_name">Customer Name</button>
+    <button type="button" data-col-toggle="customer_address">Customer Address</button>
+    <button type="button" data-col-toggle="device_name">Device Name</button>
+    <button type="button" data-col-toggle="serial_number">Serial No.</button>
+    <button type="button" data-col-toggle="mac_address">MAC Address</button>
+    <button type="button" data-col-toggle="ip_address">IP Address</button>
+    <button type="button" data-col-toggle="join_date">Join Date</button>
+    <button type="button" data-col-toggle="exp_date">Exp Date</button>
+    <button type="button" data-col-toggle="technician_name">Technician</button>
+    <button type="button" data-col-toggle="extra">Custom Columns</button>
+</div> 
+
+<table id="inventoryTable">
+    <tr>
+        <th data-col="sno">S.No</th>
+        <th data-col="customer_name">Customer Name</th>
+        <th data-col="customer_address">Customer Address</th>
+        <th data-col="device_name">Device Name</th>
+        <th data-col="serial_number">Serial No.</th>
+        <th data-col="mac_address">MAC Address</th>
+        <th data-col="ip_address">IP Address</th>
+        <th data-col="join_date">Join Date</th>
+        <th data-col="exp_date">Exp Date</th>
+        <th data-col="technician_name">Technician Name</th>
+        <th data-col="extra">Custom Columns</th>
+        <th data-col="actions">Actions</th>
+    </tr>
+    {% for i in data %}
+    <tr>
+        <td data-col="sno">{{ forloop.counter }}</td>
+        <td data-col="customer_name">{{ i.customer_name }}</td>
+        <td data-col="customer_address">{{ i.customer_address }}</td>
+        <td data-col="device_name">{{ i.device_name }}</td>
+        <td data-col="serial_number">{{ i.serial_number }}</td>
+        <td data-col="mac_address">{{ i.mac_address }}</td>
+        <td data-col="ip_address">{{ i.ip_address }}</td>
+        <td data-col="join_date">{{ i.join_date }}</td>
+        <td data-col="exp_date">{{ i.exp_date }}</td>
+        <td data-col="technician_name">{{ i.technician_name }}</td>
+        <td data-col="extra">
+            {% if i.extra_data %}
+                {% for k, v in i.extra_data.items %}
+                    <div><strong>{{ k }}:</strong> {{ v }}</div>
+                {% endfor %}
+            {% else %}-{% endif %}
+        </td>
+        <td data-col="actions">
+            <a href="{% url 'edit_inventory' i.id %}">Edit</a> |
+            <a href="{% url 'delete_inventory' i.id %}">Delete</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">No data found</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<div class="actions">
+    <a class="add-card" href="{% url 'add_inventory' %}">+ Add New Inventory Item</a>
+</div>
+
+</div>
+
+<script>
+  (function() {
+    const table = document.getElementById('inventoryTable');
+    if (!table) return;
+    const buttons = document.querySelectorAll('[data-col-toggle]');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const col = this.getAttribute('data-col-toggle');
+        const cells = table.querySelectorAll('[data-col="' + col + '"]');
+        if (!cells.length) return;
+        const hidden = cells[0].style.display === 'none';
+        cells.forEach(c => { c.style.display = hidden ? '' : 'none'; });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customers</title>
+    <style>
+        h2 { text-align: center; }
+        table { width: 95%; margin: auto; }
+        th, td { padding: 8px; text-align: center; font-size: 13px; }
+        .filter-bar { text-align: center; margin: 10px 0 16px; font-size: 13px; }
+        .actions { text-align: center; margin-top: 16px; }
+        .btn-link {
+            display: inline-block;
+            padding: 8px 14px;
+            background: var(--accent);
+            color: var(--bg-main);
+            border-radius: 4px;
+            border: none;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+{% load custom_filters %}
+{% include 'nav.html' %}
+<div class="main-content">
+    <h2>Customers</h2>
+
+    <div class="filter-bar">
+        <form method="get">
+            <input type="text" name="q" placeholder="Search by name, email or phone" value="{{ search }}"
+                   style="padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc;">
+            <button type="submit" class="btn-link">Filter</button>
+            <a href="{% url 'customer_export' %}?q={{ search }}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#27ae60;">Export CSV</a>
+            {% if perms.account.add_customer %}
+                <a href="{% url 'customer_import' %}" style="margin-left:10px; color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#2980b9;">Import CSV</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Salesperson</th>
+            <th>Product</th>
+            <th>Notes</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for c in customers %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><a href="{% url 'customer_detail' c.id %}">{{ c.name }}</a></td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone }}</td>
+                <td>
+                    {% if c.salesperson %}
+                        {{ c.salesperson }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if c.ordered_sales %}
+                        {{ c.ordered_sales.0.product.name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {{ c.cleaned_notes|default:"-" }}
+                </td>
+                <td>
+                    {% if perms.account.change_customer %}<a href="{% url 'customer_edit' c.id %}">Edit</a>{% endif %}
+                    {% if perms.account.delete_customer %} | <a href="{% url 'customer_delete' c.id %}">Delete</a>{% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="8">No customers found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="actions">
+        {% if perms.account.add_customer %}<a class="btn-link" href="{% url 'customer_add' %}">+ Add Customer</a>{% endif %}
+    </div>
+</div>
+</body>
+</html>

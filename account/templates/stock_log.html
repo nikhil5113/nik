@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Log</title>
+    <style>
+        h2 {
+            text-align: center;
+        }
+        table {
+            width: 95%;
+            margin: auto;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+            font-size: 13px;
+        }
+        th {
+            background-color: #f2e9ff;
+            color: #2c195f;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+
+<div class="main-content">
+<h2>Stock Log</h2>
+<div style="text-align:center; margin: 10px 0;">
+    <a href="{% url 'stock_log_export' %}" style="color:#fff; text-decoration:none; padding:6px 12px; border-radius:4px; background:#27ae60;">Export CSV</a>
+</div>
+
+<table>
+    <tr>
+        <th>S.No</th>
+        <th>Action</th>
+        <th>Product</th>
+        <th>SKU</th>
+        <th>Serial No.</th>
+        <th>MAC Address</th>
+        <th>Quantity change</th>
+        <th>Previous quantity</th>
+        <th>New quantity</th>
+        <th>User</th>
+        <th>Notes</th>
+        <th>Timestamp</th>
+    </tr>
+    {% for log in logs %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ log.get_action_display }}</td>
+        <td>
+            {% if log.snapshot_product_name %}
+                {{ log.snapshot_product_name }}
+            {% elif log.product %}
+                {{ log.product.name }}
+            {% else %}-{% endif %}
+        </td>
+        <td>
+            {% if log.snapshot_sku %}
+                {{ log.snapshot_sku }}
+            {% elif log.product %}
+                {{ log.product.sku }}
+            {% else %}-{% endif %}
+        </td>
+        <td>
+            {% if log.product %}
+                {{ log.product.serial_number }}
+            {% else %}-{% endif %}
+        </td>
+        <td>
+            {% if log.product %}
+                {{ log.product.mac_address }}
+            {% else %}-{% endif %}
+        </td>
+        <td>{{ log.quantity_change }}</td>
+        <td>{{ log.previous_quantity }}</td>
+        <td>{{ log.new_quantity }}</td>
+        <td>{% if log.user %}{{ log.user.username }}{% else %}-{% endif %}</td>
+        <td>{{ log.notes|default:'-' }}</td>
+        <td>{{ log.timestamp }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="10">No stock log entries found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</div>
+
+</body>
+</html>

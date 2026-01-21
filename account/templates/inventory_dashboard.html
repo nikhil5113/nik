@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Dashboard</title>
+    <style>
+        h1 {
+            margin-bottom: 10px;
+        }
+        .page-wrapper {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            color: var(--bg-main);
+            padding: 14px 18px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .summary-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+        .summary-title {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+        .summary-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .card-orange { background-color: #f97316; }
+        .card-pink { background-color: #f97316; }
+        .card-purple { background-color: var(--accent); }
+        .card-green { background-color: #22c55e; }
+
+        .panel {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 20px;
+            color: var(--text-main);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+        .panel-header {
+            background-color: var(--accent-soft);
+            padding: 8px 12px;
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+        .panel-body {
+            padding: 0 12px 12px 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 6px 8px;
+            text-align: left;
+        }
+        tr:nth-child(even) td {
+            background-color: rgba(255,255,255,0.02);
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .mt-10 { margin-top: 10px; }
+
+        .topbar-actions {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        .topbar-actions a {
+            display: inline-block;
+            padding: 6px 10px;
+            background-color: var(--accent);
+            color: var(--bg-main);
+            text-decoration: none;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+  <div class="page-wrapper" style="margin-top: 20px;">
+    <h1>System Overview</h1>
+
+    <div class="topbar-actions">
+        <a href="{% url 'customer_list' %}">View Customers</a>
+        &nbsp;
+        <a href="{% url 'product_list' %}">View Products</a>
+        &nbsp;
+        <a href="{% url 'inventory_list' %}">View Installation</a>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">Key Metrics</div><br>
+        <div class="panel-body">
+            <div class="summary-bar">
+                <a class="summary-link" href="{% url 'customer_list' %}">
+                    <div class="summary-card card-orange">
+                        <div class="summary-title">Total Customers</div>
+                        <div class="summary-value">{{ total_customers }}</div>
+                    </div>
+                </a>
+                <a class="summary-link" href="{% url 'product_list' %}">
+                    <div class="summary-card card-pink">
+                        <div class="summary-title">Total Products</div>
+                        <div class="summary-value">{{ total_products }}</div>
+                    </div>
+                </a>
+                <a class="summary-link" href="{% url 'inventory_list' %}">
+                    <div class="summary-card card-purple">
+                        <div class="summary-title">Inventory Items</div>
+                        <div class="summary-value">{{ inventory_total }}</div>
+                    </div>
+                </a>
+                <a class="summary-link" href="{% url 'opportunity_list' %}">
+                    <div class="summary-card card-green">
+                        <div class="summary-title">Open Opportunities</div>
+                        <div class="summary-value">{{ open_opportunities }}</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">Installation Health</div><br>
+        <div class="panel-body">
+            <div class="summary-bar">
+                <a class="summary-link" href="{% url 'customer_list' %}">
+                <div class="summary-card card-green">
+                    <div class="summary-title">Active (not expired)</div>
+                    <div class="summary-value">{{ inventory_active_count }}</div>
+                </div>
+                </a>
+                <a class="summary-link" href="{% url 'customer_list' %}">
+                <div class="summary-card card-purple">
+                    <div class="summary-title">Expiring in 7 days</div>
+                    <div class="summary-value">{{ inventory_expiring_soon_count }}</div>
+                </div></a>
+                <a class="summary-link" href="{% url 'customer_list' %}">
+                <div class="summary-card card-orange">
+                    <div class="summary-title">Expired</div>
+                    <div class="summary-value">{{ inventory_expired_count }}</div>
+                </div></a>
+                <a class="summary-link" href="{% url 'customer_list' %}">
+                <div class="summary-card card-pink">
+                    <div class="summary-title">Sales last 30 days</div>
+                    <div class="summary-value">${{ total_sales_30d|floatformat:2 }}</div>
+                </div></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">Recent Sales (last 30 days)</div><br>
+        <div class="panel-body">
+            <table>
+                <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th class="text-right">Amount</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for s in recent_sales %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ s.sale_date }}</td>
+                        <td>{{ s.customer_name|default_if_none:s.customer }}</td>
+                        <td>{{ s.product }}</td>
+                        <td class="text-right">${{ s.total_amount }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No recent sales.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Inventory Item</title>
+    <style>
+        .confirm-box {
+            max-width: 500px;
+            margin: 100px auto;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 0 6px;
+            text-decoration: none;
+            border-radius: 4px;
+            color: #fff;
+        }
+        .btn-danger { background-color: #e74c3c; }
+        .btn-secondary { background-color: #7f8c8d; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+
+<div class="main-content">
+<div class="confirm-box">
+    <h2>Delete Inventory Item</h2>
+    <p>Are you sure you want to delete <strong>{{ inventory.item }}</strong> ({{ inventory.name }})?</p>
+
+    <form method="post" style="display:inline-block;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    </form>
+    <a href="{% url 'inventory_list' %}" class="btn btn-secondary">Cancel</a>
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales by Customer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        h1 { text-align: center; }
+        .summary { text-align: center; margin-top: 10px; font-size: 13px; }
+        .kpi-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 14px; }
+        .kpi-card { min-width: 180px; text-align: center; }
+        .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+        .kpi-value { font-size: 18px; font-weight: bold; margin-top: 4px; }
+        .chart-container { max-width: 900px; margin: 20px auto; }
+        table { width: 95%; margin: 10px auto; }
+        th, td { padding: 6px 8px; font-size: 13px; text-align: center; }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <h1>Sales by Customer</h1>
+    <div class="summary">
+        Period: {{ start_date }} to {{ end_date }}
+    </div>
+
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-label">Total amount</div>
+            <div class="kpi-value">{{ grand_total|floatformat:2 }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Total quantity</div>
+            <div class="kpi-value">{{ total_qty }}</div>
+        </div>
+        {% if rows %}
+        <div class="kpi-card">
+            <div class="kpi-label">Top customer</div>
+            <div class="kpi-value">{{ rows.0.customer_name|default:'Unknown' }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="chart-container">
+        <canvas id="customerSalesChart"></canvas>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Total Qty</th>
+            <th>Total Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.customer_name|default:'Unknown' }}</td>
+                <td>{{ row.total_qty }}</td>
+                <td>{{ row.total_amount }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">No sales in this period.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+    const labels = {{ labels|safe }};
+    const data = {{ values|safe }};
+    const ctx = document.getElementById('customerSalesChart');
+    if (ctx && labels.length) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Sales amount',
+                    data: data,
+                    backgroundColor: '#06b6ff',
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

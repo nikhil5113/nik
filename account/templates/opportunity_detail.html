@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Opportunity {{ opportunity.name }}</title>
+    <style>
+        h2 { margin-top: 0; }
+        table { width: 100%; margin-top: 10px; }
+        th, td { padding: 6px 8px; font-size: 13px; }
+        .section { margin-top: 16px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; }
+        .btn-link {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--accent);
+            color: var(--bg-main);
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+{% include 'nav.html' %}
+<div class="main-content">
+    <div class="card">
+        <div class="section-header">
+            <h2>Opportunity: {{ opportunity.name }}</h2>
+            <div>
+                {% if perms.account.change_opportunity %}<a class="btn-link" href="{% url 'opportunity_edit' opportunity.id %}">Edit</a>{% endif %}
+                {% if perms.account.delete_opportunity %}
+                    &nbsp;<a href="{% url 'opportunity_delete' opportunity.id %}">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+        <p><strong>Customer:</strong> {{ opportunity.customer.name }}</p>
+        <p><strong>Product:</strong> {% if opportunity.product %}{{ opportunity.product.name }} ({{ opportunity.product.sku }}){% else %}-{% endif %}</p>
+        <p><strong>Stage:</strong> {{ opportunity.get_stage_display }}</p>
+        <p><strong>Estimated amount:</strong> {{ opportunity.estimated_amount }}</p>
+        <p><strong>Probability:</strong> {{ opportunity.probability_percent }}%</p>
+        <p><strong>Expected close date:</strong> {{ opportunity.expected_close_date|default:'-' }}</p>
+        <p><strong>Expected value:</strong> {{ opportunity.expected_value|floatformat:2 }}</p>
+        <p><strong>Owner:</strong> {% if opportunity.owner %}{{ opportunity.owner.get_full_name|default:opportunity.owner.username }}{% else %}-{% endif %}</p>
+        <p><strong>Notes:</strong> {{ opportunity.notes|default:'-' }}</p>
+    </div>
+
+    <div class="card section">
+        <div class="section-header">
+            <h3>Activities</h3>
+            {% if perms.account.add_activity %}
+                <a class="btn-link" href="{% url 'activity_add' %}?opportunity={{ opportunity.id }}&customer={{ opportunity.customer.id }}">+ Add Activity</a>
+            {% endif %}
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Due</th>
+                <th>Assigned to</th>
+                <th>Completed?</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for a in activities %}
+                <tr>
+                    <td>{{ a.get_activity_type_display }}</td>
+                    <td>{{ a.subject }}</td>
+                    <td>{{ a.due_date|default:'-' }}</td>
+                    <td>{{ a.assigned_to.get_full_name|default:a.assigned_to.username }}</td>
+                    <td>{% if a.completed %}Yes{% else %}No{% endif %}</td>
+                    <td>
+                        {% if perms.account.change_activity %}<a href="{% url 'activity_edit' a.id %}">Edit</a>{% endif %}
+                        {% if perms.account.delete_activity %} | <a href="{% url 'activity_delete' a.id %}">Delete</a>{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6">No activities for this opportunity.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card section">
+        <div class="section-header">
+            <h3>Related Sales</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for s in related_sales %}
+                <tr>
+                    <td>{{ s.sale_date }}</td>
+                    <td>{{ s.customer_name }}</td>
+                    <td>{{ s.quantity }}</td>
+                    <td>{{ s.total_amount }}</td>
+                    <td>{{ s.get_status_display }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5">No related sales yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
